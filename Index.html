@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <?!= pgInclude('Styles'); ?>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authView" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-mark">PG</div>
+      <h1>PG Gestión Empresarial</h1>
+      <p>Administración financiera multiusuario en Google Workspace.</p>
+      <div class="tabs"><button class="active" data-auth-tab="login">Ingresar</button><button data-auth-tab="register">Registro</button><button data-auth-tab="recover">Recuperar</button></div>
+      <form id="loginForm" class="auth-form">
+        <label>Usuario o correo<input name="usuario" autocomplete="username" required></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Iniciar sesión</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>Tipo de usuario<select name="tipoUsuario"><option>Persona Natural</option><option>Persona Jurídica</option></select></label>
+        <label>Nombre completo o Razón Social<input name="nombre" required></label>
+        <label>Tipo y número de documento<input name="documento" placeholder="CC/NIT 000000" required></label>
+        <label>Correo electrónico<input name="correo" type="email" required></label>
+        <label>Teléfono<input name="telefono" required></label>
+        <label>Dirección<input name="direccion"></label>
+        <label>Ciudad<input name="ciudad" required></label>
+        <label>Usuario<input name="usuario" required></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="new-password" required></label>
+        <button type="submit">Crear cuenta</button>
+      </form>
+      <form id="recoverForm" class="auth-form hidden">
+        <label>Usuario o correo<input name="usuario" required></label>
+        <button type="submit">Enviar código</button>
+        <label>Código recibido<input name="token"></label>
+        <label>Nueva contraseña<input name="newPassword" type="password"></label>
+        <button type="button" id="resetBtn" class="secondary">Restablecer contraseña</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span>PG</span><strong>Gestión</strong></div>
+      <nav>
+        <button class="nav active" data-view="dashboard">Dashboard</button>
+        <button class="nav" data-view="clients">Clientes</button>
+        <button class="nav" data-view="transactions">Transacciones</button>
+        <button class="nav" data-view="documents">Documentos</button>
+        <button class="nav" data-view="messages">Mensajería</button>
+        <button class="nav" data-view="reports">Reportes</button>
+        <button class="nav owner-only hidden" data-view="admin">Administrador</button>
+      </nav>
+      <button id="themeToggle" class="ghost">Modo oscuro</button>
+      <button id="logoutBtn" class="ghost danger">Cerrar sesión</button>
+    </aside>
+    <section class="workspace">
+      <header class="topbar"><div><h2 id="viewTitle">Dashboard</h2><p id="userLabel"></p></div><button id="refreshBtn">Actualizar</button></header>
+      <section id="dashboard" class="view active">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="panel"><h3>Flujo mensual</h3><canvas id="cashChart" width="900" height="260"></canvas></div>
+      </section>
+      <section id="clients" class="view">
+        <div class="panel split"><form id="clientForm"><h3>Cliente</h3><input name="id" type="hidden"><label>Nombre<input name="nombre" required></label><label>Documento<input name="documento" required></label><label>Teléfono<input name="telefono"></label><label>Correo<input name="correo" type="email"></label><label>Dirección<input name="direccion"></label><label>Ciudad<input name="ciudad"></label><label>Observaciones<textarea name="observaciones"></textarea></label><button>Guardar cliente</button></form><div><div class="table-actions"><input id="clientSearch" placeholder="Buscar cliente"><button id="searchClientBtn">Buscar</button></div><div class="table-wrap"><table id="clientsTable"></table></div></div></div>
+      </section>
+      <section id="transactions" class="view">
+        <div class="panel split"><form id="transactionForm"><h3>Transacción</h3><label>Tipo<select name="tipo"><option>INGRESO</option><option>GASTO</option><option>ANTICIPO</option><option>PRESTAMO</option><option>COMPRA</option><option>VENTA</option></select></label><label>Fecha<input name="fecha" type="date" required></label><label>Concepto<input name="concepto" required></label><label>Categoría<input name="categoria" required></label><label>Valor<input name="valor" type="number" min="1" required></label><label>Cliente ID<input name="clienteId"></label><label>Método de pago<input name="metodoPago"></label><label>Observaciones<textarea name="observaciones"></textarea></label><button>Registrar</button></form><div class="table-wrap"><table id="transactionsTable"></table></div></div>
+      </section>
+      <section id="documents" class="view">
+        <div class="panel split"><form id="documentForm"><h3>Generar PDF</h3><label>Tipo<select name="tipo"><option value="CUENTA_COBRO">Cuenta de cobro</option><option value="FACTURA_INTERNA">Factura interna</option><option value="COTIZACION">Cotización</option></select></label><label>Cliente<input name="clienteNombre" required></label><label>Concepto<input name="concepto" required></label><label>Valor<input name="valor" type="number" min="1" required></label><label>Vencimiento<input name="vencimiento" type="date"></label><label>Observaciones<textarea name="observaciones"></textarea></label><button>Generar documento</button></form><div class="table-wrap"><table id="documentsTable"></table></div></div>
+      </section>
+      <section id="messages" class="view">
+        <div class="panel split"><form id="emailForm"><h3>Correo electrónico</h3><label>Para<input name="to" type="email" required></label><label>Asunto<input name="subject" required></label><label>Mensaje<textarea name="body" required></textarea></label><label>File ID adjunto<input name="fileId"></label><button>Enviar correo</button></form><form id="whatsappForm"><h3>WhatsApp API</h3><label>Proveedor<select name="provider"><option>ULTRAMSG</option><option>EVOLUTION</option><option>WHATSAPP_BUSINESS_API</option></select></label><label>Endpoint<input name="endpoint" required></label><label>API Key<input name="apiKey" required></label><label>Teléfono<input name="phone" required></label><label>Mensaje<textarea name="message" required></textarea></label><label>PDF URL<input name="pdfUrl"></label><button>Enviar WhatsApp</button></form></div>
+      </section>
+      <section id="reports" class="view">
+        <div class="panel"><h3>Reportes</h3><div class="report-actions"><select id="reportType"><option>ESTADO_RESULTADOS</option><option>FLUJO_CAJA</option><option>BALANCE</option><option>INGRESOS_CLIENTE</option><option>GASTOS_CATEGORIA</option></select><button id="runReportBtn">Generar</button><button id="exportPdfBtn">Exportar PDF</button><button id="exportExcelBtn">Exportar Excel</button></div><pre id="reportOutput"></pre></div>
+      </section>
+      <section id="admin" class="view"><div class="panel"><h3>Panel administrador</h3><div id="adminStats" class="stats-grid"></div><div class="table-wrap"><table id="usersTable"></table></div></div></section>
+    </section>
+  </div>
+  <?!= pgInclude('App'); ?>
+</body>
+</html>
